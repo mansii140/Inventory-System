@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InventoryMS — Inventory Management</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     SIDEBAR
+═══════════════════════════════════════════════ -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-title">📦 InventoryMS</div>
+    <div class="logo-sub">Management System</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Main</div>
+    <div class="nav-item active" data-page="dashboard" onclick="showPage('dashboard')">
+      <span class="icon">🏠</span> Dashboard
+    </div>
+    <div class="nav-item" data-page="products" onclick="showPage('products')">
+      <span class="icon">📦</span> Products
+    </div>
+    <div class="nav-section">Transactions</div>
+    <div class="nav-item" data-page="sales" onclick="showPage('sales')">
+      <span class="icon">💰</span> Make a Sale
+    </div>
+    <div class="nav-item" data-page="history" onclick="showPage('history')">
+      <span class="icon">📋</span> Sales History
+    </div>
+  </nav>
+</aside>
+
+<!-- ═══════════════════════════════════════════════
+     MAIN
+═══════════════════════════════════════════════ -->
+<main class="main">
+
+  <div class="topbar">
+    <div class="page-title" id="page-title">Dashboard</div>
+    <button class="btn btn-primary" id="topbar-btn" onclick="handleTopbarBtn()">+ Add Product</button>
+  </div>
+
+  <div class="content">
+
+    <!-- ═══════════════════════════════════════════
+         PAGE 1: DASHBOARD
+    ═══════════════════════════════════════════ -->
+    <div class="page active" id="page-dashboard">
+
+      <!-- Low Stock Alert -->
+      <div class="alert-box" id="low-stock-alert" style="display:none">
+        ⚠️ Loading...
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Total Products</span>
+            <span class="stat-icon">📦</span>
+          </div>
+          <div class="stat-value" id="stat-products">—</div>
+          <div class="stat-sub">Product titles</div>
+        </div>
+
+        <div class="stat-card blue">
+          <div class="stat-top">
+            <span class="stat-label">Total Stock</span>
+            <span class="stat-icon">🏪</span>
+          </div>
+          <div class="stat-value" id="stat-stock">—</div>
+          <div class="stat-sub">Units available</div>
+        </div>
+
+        <div class="stat-card green">
+          <div class="stat-top">
+            <span class="stat-label">Total Revenue</span>
+            <span class="stat-icon">💰</span>
+          </div>
+          <div class="stat-value" id="stat-revenue">—</div>
+          <div class="stat-sub">Total earnings</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Total Sales</span>
+            <span class="stat-icon">🧾</span>
+          </div>
+          <div class="stat-value" id="stat-sales">—</div>
+          <div class="stat-sub">Transactions</div>
+        </div>
+
+        <div class="stat-card red">
+          <div class="stat-top">
+            <span class="stat-label">Low Stock</span>
+            <span class="stat-icon">⚠️</span>
+          </div>
+          <div class="stat-value" id="stat-lowstock">—</div>
+          <div class="stat-sub">Need restocking</div>
+        </div>
+
+        <div class="stat-card yellow">
+          <div class="stat-top">
+            <span class="stat-label">Top Product</span>
+            <span class="stat-icon">🏆</span>
+          </div>
+          <div class="stat-value" id="stat-top" style="font-size:16px;padding-top:8px">—</div>
+          <div class="stat-sub">Most sold</div>
+        </div>
+      </div>
+
+      <!-- Recent Sales -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">⚡ Recent Sales</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Qty</th>
+                <th>Revenue</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="recent-sales-tbody">
+              <tr><td colspan="4">
+                <div class="empty-state"><div class="emoji">⏳</div><p>Loading...</p></div>
+              </td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════
+         PAGE 2: PRODUCTS
+    ═══════════════════════════════════════════ -->
+    <div class="page" id="page-products">
+      <div class="search-bar">
+        <input class="search-input" id="product-search"
+               type="text" placeholder="🔍  Search by name or category..."
+               oninput="searchProducts()">
+      </div>
+      <div class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Product Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Min Stock</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="products-tbody">
+              <tr><td colspan="7">
+                <div class="empty-state"><div class="emoji">⏳</div><p>Loading...</p></div>
+              </td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════
+         PAGE 3: MAKE A SALE
+    ═══════════════════════════════════════════ -->
+    <div class="page" id="page-sales">
+      <div style="max-width:500px;margin:0 auto">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">💰 New Sale</div>
+          </div>
+          <div style="padding:24px">
+
+            <div class="form-group">
+              <label class="form-label">Select Product</label>
+              <select class="form-select" id="sale-product-select"></select>
+            </div>
+
+            <!-- Product info -->
+            <div class="sale-info" id="sale-info">
+              Select a product to see details.
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Quantity</label>
+              <input class="form-input" id="sale-quantity" type="number" min="1" value="1">
+            </div>
+
+            <button class="btn btn-success" style="width:100%;padding:12px" onclick="makeSale()">
+              💰 Complete Sale
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════
+         PAGE 4: SALES HISTORY
+    ═══════════════════════════════════════════ -->
+    <div class="page" id="page-history">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">📋 All Transactions</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Revenue</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<!-- ═══════════════════════════════════════════════
+     MODALS
+═══════════════════════════════════════════════ -->
+
+<!-- Add Product Modal -->
+<div class="modal-overlay" id="modal-add-product">
+  <div class="modal">
+    <div class="modal-title">📦 Add New Product</div>
+    <div class="form-group">
+      <label class="form-label">Product Name *</label>
+      <input class="form-input" id="add-name" placeholder="e.g. Samsung TV 55 inch">
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select class="form-select" id="add-category">
+          <option>Electronics</option>
+          <option>Clothing</option>
+          <option>Footwear</option>
+          <option>Grocery</option>
+          <option>Kitchen</option>
+          <option>Stationery</option>
+          <option>Furniture</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Price (₹) *</label>
+        <input class="form-input" id="add-price" type="number" min="1" placeholder="e.g. 999">
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Stock Quantity *</label>
+        <input class="form-input" id="add-stock" type="number" min="1" placeholder="e.g. 100">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Min Stock Alert</label>
+        <input class="form-input" id="add-minstock" type="number" min="1" value="10" placeholder="e.g. 10">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-product')">Cancel</button>
+      <button class="btn btn-primary" onclick="addProduct()">Add Product</button>
+    </div>
+  </div>
+</div>
+
+<!-- Restock Modal -->
+<div class="modal-overlay" id="modal-restock">
+  <div class="modal">
+    <div class="modal-title">📦 Update Stock</div>
+    <input type="hidden" id="restock-id">
+    <div class="form-group">
+      <label class="form-label">Product</label>
+      <input class="form-input" id="restock-name" readonly>
+    </div>
+    <div class="form-group">
+      <label class="form-label">New Stock Quantity</label>
+      <input class="form-input" id="restock-stock" type="number" min="0">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-restock')">Cancel</button>
+      <button class="btn btn-success" onclick="updateStock()">Update Stock</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-container" id="toast-container"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
